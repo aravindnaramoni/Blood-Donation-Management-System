@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donor Profile')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Donor Portal</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/donor/dashboard}"><i class="bi bi-house-heart me-2"></i>Overview</a>
+                    <a class="nav-link active" th:href="@{/donor/profile}"><i class="bi bi-person-circle me-2"></i>My Profile</a>
+                    <a class="nav-link" th:href="@{/donor/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link" th:href="@{/donor/history}"><i class="bi bi-clock-history me-2"></i>Donation History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <h2 class="fw-bold mb-3" style="color: var(--bd-navy);">My Donor Profile</h2>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="bd-card p-4">
+                <form th:action="@{/donor/profile}" th:object="${profileDto}" method="post" class="needs-validation" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Full Name *</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone Number *</label>
+                            <input type="text" th:field="*{phoneNumber}" class="form-control" th:classappend="${#fields.hasErrors('phoneNumber')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Age *</label>
+                            <input type="number" th:field="*{age}" min="18" max="65" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Gender *</label>
+                            <select th:field="*{gender}" class="form-select" required>
+                                <option th:each="g : ${genders}" th:value="${g}" th:text="${g.label}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Blood Group *</label>
+                            <select th:field="*{bloodGroup}" class="form-select" required>
+                                <option th:each="bg : ${bloodGroups}" th:value="${bg}" th:text="${bg.label}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">City *</label>
+                            <input type="text" th:field="*{city}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Donation Date</label>
+                            <input type="date" th:field="*{lastDonationDate}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Address *</label>
+                            <input type="text" th:field="*{address}" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" th:field="*{available}" class="form-check-input" id="donorAvail">
+                                <label class="form-check-label small fw-semibold" for="donorAvail">Available for blood donation requests</label>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-crimson px-4">Update Profile</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

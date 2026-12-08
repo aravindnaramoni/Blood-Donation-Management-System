@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recipient Registration')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="bd-card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1" style="color: var(--bd-navy);">Recipient Registration</h2>
+                        <p class="text-secondary small mb-0">Create an account to search donors and submit blood requests.</p>
+                    </div>
+                    <a th:href="@{/register/donor}" class="btn btn-outline-danger btn-sm">Donor Registration</a>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <form th:action="@{/register/recipient}" th:object="${recipientDto}" method="post" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Full Name *</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" required>
+                        <div class="invalid-feedback" th:errors="*{fullName}">Full name is required.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Email Address *</label>
+                        <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" required>
+                        <div class="invalid-feedback" th:errors="*{email}">Valid email is required.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Phone Number *</label>
+                        <input type="text" th:field="*{phoneNumber}" class="form-control" th:classappend="${#fields.hasErrors('phoneNumber')} ? 'is-invalid'" required>
+                        <div class="invalid-feedback" th:errors="*{phoneNumber}">Valid phone number is required.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Password (min 8 chars) *</label>
+                        <input type="password" th:field="*{password}" class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" minlength="8" required>
+                        <div class="invalid-feedback" th:errors="*{password}">Minimum 8 characters required.</div>
+                    </div>
+                    <button type="submit" class="btn btn-navy w-100 py-2">Create Recipient Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

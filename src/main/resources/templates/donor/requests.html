@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Active Blood Requests')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Donor Portal</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/donor/dashboard}"><i class="bi bi-house-heart me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/donor/profile}"><i class="bi bi-person-circle me-2"></i>My Profile</a>
+                    <a class="nav-link active" th:href="@{/donor/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link" th:href="@{/donor/history}"><i class="bi bi-clock-history me-2"></i>Donation History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <h2 class="fw-bold mb-3" style="color: var(--bd-navy);">Pending Hospital Blood Requests</h2>
+
+            <form th:action="@{/donor/requests}" method="get" class="bd-card p-3 mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Blood Group</label>
+                        <select name="bloodGroup" class="form-select">
+                            <option value="">All Groups</option>
+                            <option th:each="bg : ${bloodGroups}" th:value="${bg}" th:text="${bg.label}" th:selected="${bg == selectedBloodGroup}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Hospital City</label>
+                        <input type="text" name="city" th:value="${city}" class="form-control" placeholder="Search city...">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-navy">Filter</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="bd-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Hospital</th>
+                            <th>City</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Urgency</th>
+                            <th>Reason</th>
+                            <th class="text-end">Donor Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${requestsPage.empty}">
+                            <td colspan="7" class="text-center text-muted py-4">No pending blood requests match your filter.</td>
+                        </tr>
+                        <tr th:each="req : ${requestsPage.content}">
+                            <td class="fw-semibold" th:text="${req.hospitalName}">Hospital</td>
+                            <td th:text="${req.hospitalCity}">City</td>
+                            <td><span class="blood-group-tag" th:text="${req.bloodGroup.label}">A+</span></td>
+                            <td class="tabular-nums" th:text="${req.unitsRequired}">2</td>
+                            <td th:text="${req.urgency.label}">Urgent</td>
+                            <td class="small text-secondary" th:text="${req.reason}">Reason</td>
+                            <td class="text-end">
+                                <span th:if="${req.pledgedDonor != null}" class="status-tag status-completed"
+                                      th:text="'Pledged by ' + ${req.pledgedDonor.user.fullName}">Pledged</span>
+                                <div th:if="${req.pledgedDonor == null and req.bloodGroup == donor.bloodGroup}" class="d-flex justify-content-end gap-1">
+                                    <form th:action="@{/donor/requests/{id}/respond(id=${req.id})}" method="post" class="d-inline">
+                                        <input type="hidden" name="accept" value="true">
+                                        <button type="submit" class="btn btn-crimson btn-sm">Pledge to Donate</button>
+                                    </form>
+                                    <form th:action="@{/donor/requests/{id}/respond(id=${req.id})}" method="post" class="d-inline">
+                                        <input type="hidden" name="accept" value="false">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Unavailable</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Blood Requests')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Recipient Portal</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/recipient/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/recipient/search-donors}"><i class="bi bi-search me-2"></i>Search Donors</a>
+                    <a class="nav-link" th:href="@{/recipient/request-blood}"><i class="bi bi-plus-circle me-2"></i>Request Blood</a>
+                    <a class="nav-link active" th:href="@{/recipient/requests}"><i class="bi bi-list-check me-2"></i>My Requests</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fw-bold mb-0" style="color: var(--bd-navy);">Track My Blood Requests</h2>
+                <a th:href="@{/recipient/request-blood}" class="btn btn-crimson btn-sm">New Request</a>
+            </div>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <form th:action="@{/recipient/requests}" method="get" class="bd-card p-3 mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Filter by Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == selectedStatus}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-navy">Filter</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="bd-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Hospital</th>
+                            <th>Blood</th>
+                            <th>Units</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Donor Update</th>
+                            <th>Submitted</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${requestsPage.empty}">
+                            <td colspan="9" class="text-center text-muted py-4">No blood requests found.</td>
+                        </tr>
+                        <tr th:each="req : ${requestsPage.content}">
+                            <td class="tabular-nums text-muted" th:text="'#' + ${req.id}">#1</td>
+                            <td class="fw-semibold" th:text="${req.patientName}">Patient</td>
+                            <td th:text="${req.hospitalName + ' (' + req.hospitalCity + ')'}">Hospital</td>
+                            <td><span class="blood-group-tag" th:text="${req.bloodGroup.label}">A+</span></td>
+                            <td class="tabular-nums" th:text="${req.unitsRequired}">2</td>
+                            <td th:text="${req.urgency.label}">Urgent</td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="'status-' + ${#strings.toLowerCase(req.status.name())}"
+                                      th:text="${req.status.label}">Pending</span>
+                            </td>
+                            <td class="small">
+                                <span th:if="${req.pledgedDonor != null}" class="text-success fw-semibold"
+                                      th:text="'Pledged: ' + ${req.pledgedDonor.user.fullName}">Pledged</span>
+                                <span th:if="${req.pledgedDonor == null}" class="text-muted">Awaiting donor</span>
+                            </td>
+                            <td class="tabular-nums small" th:text="${#temporals.format(req.createdAt, 'yyyy-MM-dd')}">2026-01-01</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

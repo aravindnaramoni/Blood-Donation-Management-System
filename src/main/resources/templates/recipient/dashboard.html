@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recipient Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Recipient Portal</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" th:href="@{/recipient/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/recipient/search-donors}"><i class="bi bi-search me-2"></i>Search Donors</a>
+                    <a class="nav-link" th:href="@{/recipient/request-blood}"><i class="bi bi-plus-circle me-2"></i>Request Blood</a>
+                    <a class="nav-link" th:href="@{/recipient/requests}"><i class="bi bi-list-check me-2"></i>My Requests</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="fw-bold mb-0" style="color: var(--bd-navy);" th:text="'Welcome, ' + ${recipient.fullName}">Welcome</h2>
+                    <div class="small text-muted">Search compatible donors or submit a hospital blood request.</div>
+                </div>
+                <a th:href="@{/recipient/request-blood}" class="btn btn-crimson btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i>New Blood Request
+                </a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Live Inventory Summary -->
+            <div class="bd-card p-4 mb-4">
+                <h5 class="fw-bold mb-3" style="color: var(--bd-navy);">Current Blood Bank Stock</h5>
+                <div class="row g-2">
+                    <div class="col-6 col-sm-3 col-lg" th:each="item : ${inventoryList}">
+                        <div class="border rounded p-2 text-center">
+                            <div class="blood-group-tag mb-1" th:text="${item.bloodGroup.label}">A+</div>
+                            <div class="fs-5 fw-bold tabular-nums" th:text="${item.unitsAvailable}">0</div>
+                            <div class="small text-muted">Units</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Requests -->
+            <div class="bd-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--bd-navy);">Recent Blood Requests</h5>
+                    <a th:href="@{/recipient/requests}" class="btn btn-outline-navy btn-sm">Track All (<span th:text="${totalRequests}">0</span>)</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Hospital</th>
+                            <th>Blood</th>
+                            <th>Units</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(recentRequests)}">
+                            <td colspan="6" class="text-center text-muted py-4">You have not submitted any blood requests yet.</td>
+                        </tr>
+                        <tr th:each="req : ${recentRequests}">
+                            <td class="fw-semibold" th:text="${req.patientName}">Patient</td>
+                            <td th:text="${req.hospitalName + ' (' + req.hospitalCity + ')'}">Hospital</td>
+                            <td><span class="blood-group-tag" th:text="${req.bloodGroup.label}">O+</span></td>
+                            <td class="tabular-nums" th:text="${req.unitsRequired}">2</td>
+                            <td th:text="${req.urgency.label}">Urgent</td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="'status-' + ${#strings.toLowerCase(req.status.name())}"
+                                      th:text="${req.status.label}">Pending</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

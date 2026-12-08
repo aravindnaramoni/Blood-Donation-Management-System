@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Request Blood')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Recipient Portal</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/recipient/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/recipient/search-donors}"><i class="bi bi-search me-2"></i>Search Donors</a>
+                    <a class="nav-link active" th:href="@{/recipient/request-blood}"><i class="bi bi-plus-circle me-2"></i>Request Blood</a>
+                    <a class="nav-link" th:href="@{/recipient/requests}"><i class="bi bi-list-check me-2"></i>My Requests</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <h2 class="fw-bold mb-3" style="color: var(--bd-navy);">Submit Blood Request</h2>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="bd-card p-4">
+                <form th:action="@{/recipient/request-blood}" th:object="${requestDto}" method="post" class="needs-validation" novalidate>
+                    <input type="hidden" th:field="*{preferredDonorId}">
+                    <h6 class="fw-bold mb-3 text-danger">Patient &amp; Blood Requirements</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Patient Full Name *</label>
+                            <input type="text" th:field="*{patientName}" class="form-control" th:classappend="${#fields.hasErrors('patientName')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{patientName}"></div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Patient Age *</label>
+                            <input type="number" th:field="*{patientAge}" min="0" max="120" class="form-control tabular-nums" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Blood Group *</label>
+                            <select th:field="*{bloodGroup}" class="form-select" required>
+                                <option value="">Select group</option>
+                                <option th:each="bg : ${bloodGroups}" th:value="${bg}" th:text="${bg.label}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Units *</label>
+                            <input type="number" th:field="*{unitsRequired}" min="1" max="20" class="form-control tabular-nums" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Urgency Level *</label>
+                            <select th:field="*{urgency}" class="form-select" required>
+                                <option th:each="u : ${urgencyLevels}" th:value="${u}" th:text="${u.label}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Clinical Reason / Procedure *</label>
+                            <input type="text" th:field="*{reason}" class="form-control" placeholder="e.g. Scheduled surgery, emergency trauma" required>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3" style="color: var(--bd-navy);">Hospital Details</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Hospital Name *</label>
+                            <input type="text" th:field="*{hospitalName}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">City *</label>
+                            <input type="text" th:field="*{hospitalCity}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Contact Phone *</label>
+                            <input type="text" th:field="*{contactPhone}" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Hospital Street Address *</label>
+                            <input type="text" th:field="*{hospitalAddress}" class="form-control" required>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-crimson px-4 py-2">Submit Blood Request</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

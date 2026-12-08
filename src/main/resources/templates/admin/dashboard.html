@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6); letter-spacing: 0.06em;">Admin Console</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/admin/donors}"><i class="bi bi-people me-2"></i>Manage Donors</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge me-2"></i>Registered Users</a>
+                    <a class="nav-link" th:href="@{/admin/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link" th:href="@{/admin/inventory}"><i class="bi bi-box-seam me-2"></i>Blood Inventory</a>
+                    <a class="nav-link" th:href="@{/admin/donations}"><i class="bi bi-droplet-half me-2"></i>Donations &amp; History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fw-bold mb-0" style="color: var(--bd-navy);">System Overview</h2>
+                <a th:href="@{/admin/donations}" class="btn btn-crimson btn-sm"><i class="bi bi-plus-lg me-1"></i>Record Donation</a>
+            </div>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Live Database Metrics -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="bd-stat-card">
+                        <div class="bd-stat-label">Total Donors</div>
+                        <div class="bd-stat-value tabular-nums" th:text="${stats.totalDonors}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="bd-stat-card">
+                        <div class="bd-stat-label">Recipients</div>
+                        <div class="bd-stat-value tabular-nums" th:text="${stats.totalRecipients}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="bd-stat-card">
+                        <div class="bd-stat-label">Total Requests</div>
+                        <div class="bd-stat-value tabular-nums" th:text="${stats.totalRequests}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="bd-stat-card">
+                        <div class="bd-stat-label">Pending</div>
+                        <div class="bd-stat-value tabular-nums text-warning" th:text="${stats.pendingRequests}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="bd-stat-card">
+                        <div class="bd-stat-label">Approved</div>
+                        <div class="bd-stat-value tabular-nums text-primary" th:text="${stats.approvedRequests}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="bd-stat-card">
+                        <div class="bd-stat-label">Donations</div>
+                        <div class="bd-stat-value tabular-nums text-success" th:text="${stats.completedDonations}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blood Group Availability Overview -->
+            <div class="bd-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--bd-navy);">Blood Group Availability</h5>
+                    <a th:href="@{/admin/inventory}" class="btn btn-outline-navy btn-sm">Manage Stock</a>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6 col-sm-3 col-lg" th:each="item : ${inventoryList}">
+                        <div class="border rounded p-2 text-center">
+                            <div class="blood-group-tag mb-1" th:text="${item.bloodGroup.label}">A+</div>
+                            <div class="fs-5 fw-bold tabular-nums" th:text="${item.unitsAvailable}">0</div>
+                            <div class="small" th:classappend="${item.lowStock} ? 'text-danger fw-semibold' : 'text-muted'"
+                                 th:text="${item.lowStock} ? 'Low' : 'Units'">Units</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Blood Requests -->
+            <div class="bd-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--bd-navy);">Recent Blood Requests</h5>
+                    <a th:href="@{/admin/requests}" class="btn btn-outline-navy btn-sm">Review All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Hospital</th>
+                            <th>Group</th>
+                            <th>Units</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(recentRequests)}">
+                            <td colspan="6" class="text-center text-muted py-4">No blood requests submitted yet.</td>
+                        </tr>
+                        <tr th:each="req : ${recentRequests}">
+                            <td class="fw-semibold" th:text="${req.patientName}">Patient</td>
+                            <td th:text="${req.hospitalName + ' (' + req.hospitalCity + ')'}">Hospital</td>
+                            <td><span class="blood-group-tag" th:text="${req.bloodGroup.label}">O+</span></td>
+                            <td class="tabular-nums" th:text="${req.unitsRequired}">2</td>
+                            <td th:text="${req.urgency.label}">Urgent</td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="'status-' + ${#strings.toLowerCase(req.status.name())}"
+                                      th:text="${req.status.label}">Pending</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Donations -->
+            <div class="bd-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--bd-navy);">Recent Donations</h5>
+                    <a th:href="@{/admin/donations}" class="btn btn-outline-navy btn-sm">Full History</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Donor</th>
+                            <th>Group</th>
+                            <th>Units</th>
+                            <th>Center</th>
+                            <th>Date</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(recentDonations)}">
+                            <td colspan="5" class="text-center text-muted py-4">No donations recorded yet.</td>
+                        </tr>
+                        <tr th:each="don : ${recentDonations}">
+                            <td class="fw-semibold" th:text="${don.donor.user.fullName}">Donor</td>
+                            <td><span class="blood-group-tag" th:text="${don.bloodGroup.label}">A+</span></td>
+                            <td class="tabular-nums" th:text="${don.unitsDonated}">1</td>
+                            <td th:text="${don.donationCenter}">Center</td>
+                            <td class="tabular-nums" th:text="${don.donationDate}">2026-01-01</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

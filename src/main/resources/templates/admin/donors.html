@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Donors')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Admin Console</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link active" th:href="@{/admin/donors}"><i class="bi bi-people me-2"></i>Manage Donors</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge me-2"></i>Registered Users</a>
+                    <a class="nav-link" th:href="@{/admin/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link" th:href="@{/admin/inventory}"><i class="bi bi-box-seam me-2"></i>Blood Inventory</a>
+                    <a class="nav-link" th:href="@{/admin/donations}"><i class="bi bi-droplet-half me-2"></i>Donations &amp; History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <h2 class="fw-bold mb-3" style="color: var(--bd-navy);">Donor Directory &amp; Management</h2>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Search & Filter -->
+            <form th:action="@{/admin/donors}" method="get" class="bd-card p-3 mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Blood Group</label>
+                        <select name="bloodGroup" class="form-select">
+                            <option value="">All Groups</option>
+                            <option th:each="bg : ${bloodGroups}" th:value="${bg}" th:text="${bg.label}"
+                                    th:selected="${bg == selectedBloodGroup}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">City</label>
+                        <input type="text" name="city" th:value="${city}" class="form-control" placeholder="e.g. Chicago">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Name or Email</label>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search donor...">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-navy">Filter</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Table -->
+            <div class="bd-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Donor</th>
+                            <th>Blood</th>
+                            <th>City</th>
+                            <th>Phone</th>
+                            <th>Last Donation</th>
+                            <th>Availability</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${donorsPage.empty}">
+                            <td colspan="7" class="text-center text-muted py-4">No matching donor records found.</td>
+                        </tr>
+                        <tr th:each="donor : ${donorsPage.content}">
+                            <td>
+                                <div class="fw-semibold" th:text="${donor.user.fullName}">Name</div>
+                                <div class="small text-muted" th:text="${donor.user.email}">email</div>
+                            </td>
+                            <td><span class="blood-group-tag" th:text="${donor.bloodGroup.label}">A+</span></td>
+                            <td th:text="${donor.city}">City</td>
+                            <td class="tabular-nums" th:text="${donor.user.phoneNumber}">Phone</td>
+                            <td class="tabular-nums" th:text="${donor.lastDonationDate != null ? donor.lastDonationDate : 'Never'}">Never</td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="${donor.available} ? 'status-completed' : 'status-rejected'"
+                                      th:text="${donor.available} ? 'Available' : 'Unavailable'">Available</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/donors/{id}/edit(id=${donor.id})}" class="btn btn-outline-navy btn-sm me-1">Edit</a>
+                                <form th:action="@{/admin/donors/{id}/delete(id=${donor.id})}" method="post" class="d-inline"
+                                      data-confirm="Delete this donor and associated user account permanently?">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav th:if="${donorsPage.totalPages > 1}" class="mt-3">
+                    <ul class="pagination pagination-sm justify-content-end mb-0">
+                        <li class="page-item" th:classappend="${donorsPage.first} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/donors(page=${donorsPage.number - 1}, bloodGroup=${selectedBloodGroup}, city=${city}, keyword=${keyword})}">Previous</a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, donorsPage.totalPages - 1)}"
+                            th:classappend="${i == donorsPage.number} ? 'active'">
+                            <a class="page-link" th:text="${i + 1}"
+                               th:href="@{/admin/donors(page=${i}, bloodGroup=${selectedBloodGroup}, city=${city}, keyword=${keyword})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${donorsPage.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/donors(page=${donorsPage.number + 1}, bloodGroup=${selectedBloodGroup}, city=${city}, keyword=${keyword})}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

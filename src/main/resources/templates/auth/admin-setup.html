@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Initial Administrator Setup')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="bd-card p-4 p-md-5">
+                <h2 class="fw-bold mb-1" style="color: var(--bd-navy);">Administrator Setup</h2>
+                <p class="text-secondary small mb-4">
+                    One-time initialization to claim the system administrator account. This route locks permanently once created.
+                </p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <form th:action="@{/setup/admin}" th:object="${adminDto}" method="post" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Administrator Name *</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" required>
+                        <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Administrator Email *</label>
+                        <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" required>
+                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Phone Number *</label>
+                        <input type="text" th:field="*{phoneNumber}" class="form-control" th:classappend="${#fields.hasErrors('phoneNumber')} ? 'is-invalid'" required>
+                        <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Password (min 10 chars) *</label>
+                        <input type="password" th:field="*{password}" class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" minlength="10" required>
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+                    <button type="submit" class="btn btn-navy w-100 py-2">Create Administrator Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Blood Inventory')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Admin Console</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/admin/donors}"><i class="bi bi-people me-2"></i>Manage Donors</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge me-2"></i>Registered Users</a>
+                    <a class="nav-link" th:href="@{/admin/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link active" th:href="@{/admin/inventory}"><i class="bi bi-box-seam me-2"></i>Blood Inventory</a>
+                    <a class="nav-link" th:href="@{/admin/donations}"><i class="bi bi-droplet-half me-2"></i>Donations &amp; History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <h2 class="fw-bold mb-3" style="color: var(--bd-navy);">Blood Inventory Management</h2>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6" th:each="item : ${inventoryList}">
+                    <div class="bd-card p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="blood-group-tag" th:text="${item.bloodGroup.label}">A+</span>
+                                <span class="fw-bold" th:text="${item.unitsAvailable + ' units available'}">10 units</span>
+                            </div>
+                            <span class="status-tag"
+                                  th:classappend="${item.lowStock} ? 'status-rejected' : 'status-completed'"
+                                  th:text="${item.lowStock} ? 'Low Stock' : 'Optimal'">Optimal</span>
+                        </div>
+                        <form th:action="@{/admin/inventory/update}" method="post" class="row g-2 align-items-end">
+                            <input type="hidden" name="bloodGroup" th:value="${item.bloodGroup}">
+                            <div class="col-5">
+                                <label class="form-label small fw-semibold mb-1">Units</label>
+                                <input type="number" name="unitsAvailable" min="0" th:value="${item.unitsAvailable}" class="form-control form-control-sm tabular-nums" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Threshold</label>
+                                <input type="number" name="minimumThreshold" min="1" th:value="${item.minimumThreshold}" class="form-control form-control-sm tabular-nums" required>
+                            </div>
+                            <div class="col-3 d-grid">
+                                <button type="submit" class="btn btn-navy btn-sm">Update</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

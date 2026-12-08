@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Denied')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5 text-center">
+    <div class="bd-card p-5 mx-auto" style="max-width: 540px;">
+        <i class="bi bi-shield-lock fs-1 text-danger mb-3 d-block"></i>
+        <h2 class="fw-bold mb-2" style="color: var(--bd-navy);">Access Restricted</h2>
+        <p class="text-secondary mb-4" th:text="${errorMessage != null ? errorMessage : 'You do not have permission to view this resource.'}">
+            You do not have permission to view this resource.
+        </p>
+        <a th:href="@{/}" class="btn btn-navy px-4">Return Home</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

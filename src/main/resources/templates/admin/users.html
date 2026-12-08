@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registered Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Admin Console</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/admin/donors}"><i class="bi bi-people me-2"></i>Manage Donors</a>
+                    <a class="nav-link active" th:href="@{/admin/users}"><i class="bi bi-person-badge me-2"></i>Registered Users</a>
+                    <a class="nav-link" th:href="@{/admin/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link" th:href="@{/admin/inventory}"><i class="bi bi-box-seam me-2"></i>Blood Inventory</a>
+                    <a class="nav-link" th:href="@{/admin/donations}"><i class="bi bi-droplet-half me-2"></i>Donations &amp; History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <h2 class="fw-bold mb-3" style="color: var(--bd-navy);">Registered Users</h2>
+            <form th:action="@{/admin/users}" method="get" class="bd-card p-3 mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Role</label>
+                        <select name="role" class="form-select">
+                            <option value="">All Roles</option>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}" th:selected="${r == selectedRole}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Name or Email</label>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search users...">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-navy">Filter</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="bd-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${usersPage.empty}">
+                            <td colspan="5" class="text-center text-muted py-4">No users match the filter criteria.</td>
+                        </tr>
+                        <tr th:each="u : ${usersPage.content}">
+                            <td class="fw-semibold" th:text="${u.fullName}">User</td>
+                            <td th:text="${u.email}">Email</td>
+                            <td class="tabular-nums" th:text="${u.phoneNumber}">Phone</td>
+                            <td><span class="status-tag status-approved" th:text="${u.role.displayName}">Role</span></td>
+                            <td class="tabular-nums" th:text="${#temporals.format(u.createdAt, 'yyyy-MM-dd')}">2026-01-01</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav th:if="${usersPage.totalPages > 1}" class="mt-3">
+                    <ul class="pagination pagination-sm justify-content-end mb-0">
+                        <li class="page-item" th:classappend="${usersPage.first} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/users(page=${usersPage.number - 1}, role=${selectedRole}, keyword=${keyword})}">Previous</a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, usersPage.totalPages - 1)}"
+                            th:classappend="${i == usersPage.number} ? 'active'">
+                            <a class="page-link" th:text="${i + 1}" th:href="@{/admin/users(page=${i}, role=${selectedRole}, keyword=${keyword})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${usersPage.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/users(page=${usersPage.number + 1}, role=${selectedRole}, keyword=${keyword})}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

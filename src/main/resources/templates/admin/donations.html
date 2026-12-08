@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donations & History')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Admin Console</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/admin/donors}"><i class="bi bi-people me-2"></i>Manage Donors</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge me-2"></i>Registered Users</a>
+                    <a class="nav-link" th:href="@{/admin/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link" th:href="@{/admin/inventory}"><i class="bi bi-box-seam me-2"></i>Blood Inventory</a>
+                    <a class="nav-link active" th:href="@{/admin/donations}"><i class="bi bi-droplet-half me-2"></i>Donations &amp; History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <h2 class="fw-bold mb-3" style="color: var(--bd-navy);">Record Donation &amp; History</h2>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Record Donation Form -->
+            <div class="bd-card p-4 mb-4">
+                <h5 class="fw-bold mb-3" style="color: var(--bd-navy);">Record New Blood Donation</h5>
+                <form th:action="@{/admin/donations/record}" th:object="${donationDto}" method="post" class="needs-validation" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Select Donor *</label>
+                            <select th:field="*{donorId}" class="form-select" required>
+                                <option value="">Choose eligible donor...</option>
+                                <option th:each="d : ${donors}" th:value="${d.id}"
+                                        th:text="${d.user.fullName + ' (' + d.bloodGroup.label + ' - ' + d.city + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Linked Request (Optional)</label>
+                            <select th:field="*{requestId}" class="form-select">
+                                <option value="">Add directly to Blood Inventory</option>
+                                <option th:each="r : ${approvedRequests}" th:value="${r.id}"
+                                        th:text="'#' + ${r.id} + ' - ' + ${r.patientName} + ' (' + ${r.bloodGroup.label} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Units Donated *</label>
+                            <input type="number" th:field="*{unitsDonated}" min="1" max="5" class="form-control tabular-nums" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Donation Date *</label>
+                            <input type="date" th:field="*{donationDate}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Donation Center *</label>
+                            <input type="text" th:field="*{donationCenter}" class="form-control" placeholder="Central Blood Bank" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Notes</label>
+                            <input type="text" th:field="*{notes}" class="form-control" placeholder="Clinical screening passed">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-crimson px-4">Record Donation</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Donation History Table -->
+            <div class="bd-card p-3">
+                <h5 class="fw-bold mb-3" style="color: var(--bd-navy);">Donation History</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Donor</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Center</th>
+                            <th>Date</th>
+                            <th>Notes</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${donationsPage.empty}">
+                            <td colspan="6" class="text-center text-muted py-4">No donations recorded yet.</td>
+                        </tr>
+                        <tr th:each="don : ${donationsPage.content}">
+                            <td class="fw-semibold" th:text="${don.donor.user.fullName}">Donor</td>
+                            <td><span class="blood-group-tag" th:text="${don.bloodGroup.label}">A+</span></td>
+                            <td class="tabular-nums fw-bold" th:text="${don.unitsDonated}">1</td>
+                            <td th:text="${don.donationCenter}">Center</td>
+                            <td class="tabular-nums" th:text="${don.donationDate}">2026-01-01</td>
+                            <td class="small text-muted" th:text="${don.notes}">Notes</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav th:if="${donationsPage.totalPages > 1}" class="mt-3">
+                    <ul class="pagination pagination-sm justify-content-end mb-0">
+                        <li class="page-item" th:classappend="${donationsPage.first} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/donations(page=${donationsPage.number - 1})}">Previous</a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, donationsPage.totalPages - 1)}"
+                            th:classappend="${i == donationsPage.number} ? 'active'">
+                            <a class="page-link" th:text="${i + 1}" th:href="@{/admin/donations(page=${i})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${donationsPage.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/donations(page=${donationsPage.number + 1})}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

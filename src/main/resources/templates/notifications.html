@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="fw-bold mb-0" style="color: var(--bd-navy);">Notification Center</h2>
+                    <p class="small text-muted mb-0">Live updates for blood requests, donor pledges, and approvals.</p>
+                </div>
+                <form th:if="${unreadNotificationCount > 0}" th:action="@{/notifications/read-all}" method="post">
+                    <button type="submit" class="btn btn-outline-navy btn-sm">Mark All Read</button>
+                </form>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="bd-card p-3">
+                <div th:if="${#lists.isEmpty(notifications)}" class="text-center text-muted py-5">
+                    <i class="bi bi-bell fs-2 d-block mb-2"></i>
+                    No notifications yet. Updates appear here automatically when blood requests are created or responded to.
+                </div>
+
+                <div class="list-group list-group-flush" th:unless="${#lists.isEmpty(notifications)}">
+                    <div th:each="notif : ${notifications}"
+                         class="list-group-item py-3 px-3"
+                         th:classappend="${!notif.read} ? 'bg-light' : ''">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="fw-bold" style="color: var(--bd-navy);" th:text="${notif.title}">Title</span>
+                                    <span th:if="${!notif.read}" class="status-tag status-pending">Unread</span>
+                                </div>
+                                <p class="small text-secondary mb-1" th:text="${notif.message}">Message</p>
+                                <div class="small text-muted tabular-nums"
+                                     th:text="${notif.type.label + ' · ' + #temporals.format(notif.createdAt, 'yyyy-MM-dd HH:mm')}">Time</div>
+                            </div>
+                            <form th:if="${!notif.read}" th:action="@{/notifications/{id}/read(id=${notif.id})}" method="post">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Mark Read</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

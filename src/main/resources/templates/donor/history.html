@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donation History')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="bd-sidebar">
+                <div class="small text-uppercase fw-semibold mb-3" style="color: rgba(255,255,255,0.6);">Donor Portal</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/donor/dashboard}"><i class="bi bi-house-heart me-2"></i>Overview</a>
+                    <a class="nav-link" th:href="@{/donor/profile}"><i class="bi bi-person-circle me-2"></i>My Profile</a>
+                    <a class="nav-link" th:href="@{/donor/requests}"><i class="bi bi-clipboard2-pulse me-2"></i>Blood Requests</a>
+                    <a class="nav-link active" th:href="@{/donor/history}"><i class="bi bi-clock-history me-2"></i>Donation History</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fw-bold mb-0" style="color: var(--bd-navy);">My Donation History</h2>
+                <div class="small fw-semibold text-secondary tabular-nums"
+                     th:text="${totalDonations + ' Donations · ' + totalUnitsDonated + ' Total Units'}">0</div>
+            </div>
+
+            <div class="bd-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Donation Center</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Notes</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${donationsPage.empty}">
+                            <td colspan="5" class="text-center text-muted py-4">You have no recorded donations in the system yet.</td>
+                        </tr>
+                        <tr th:each="don : ${donationsPage.content}">
+                            <td class="tabular-nums fw-semibold" th:text="${don.donationDate}">2026-01-01</td>
+                            <td th:text="${don.donationCenter}">Center</td>
+                            <td><span class="blood-group-tag" th:text="${don.bloodGroup.label}">A+</span></td>
+                            <td class="tabular-nums" th:text="${don.unitsDonated}">1</td>
+                            <td class="small text-secondary" th:text="${don.notes}">Notes</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

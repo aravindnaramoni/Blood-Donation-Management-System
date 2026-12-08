@@ -1,0 +1,6 @@
+{
+  "name": "Blood Donation Management System",
+  "description": "Full-stack Spring Boot, Thymeleaf, Bootstrap 5, and MySQL Blood Donation Management System with role-based access for Admins, Donors, and Recipients.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
